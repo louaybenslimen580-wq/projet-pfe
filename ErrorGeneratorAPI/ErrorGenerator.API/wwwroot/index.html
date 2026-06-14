@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Log Generator</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .container {
+            background: white;
+            padding: 3rem;
+            border-radius: 1rem;
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+            text-align: center;
+        }
+        h1 {
+            color: #2d3748;
+            margin-bottom: 2rem;
+        }
+        .button-group {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+        }
+        button {
+            padding: 1rem 2rem;
+            font-size: 1.125rem;
+            font-weight: 600;
+            border: none;
+            border-radius: 0.5rem;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+        }
+        .error-btn {
+            background: #f56565;
+            color: white;
+        }
+        .warning-btn {
+            background: #ed8936;
+            color: white;
+        }
+        .message {
+            margin-top: 1.5rem;
+            padding: 1rem;
+            border-radius: 0.5rem;
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+        .message.success {
+            background: #c6f6d5;
+            color: #22543d;
+            opacity: 1;
+        }
+        .message.error {
+            background: #fed7d7;
+            color: #742a2a;
+            opacity: 1;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Log Generator</h1>
+        <div class="button-group">
+            <button class="error-btn" id="errorBtn">Generate Error</button>
+            <button class="warning-btn" id="warningBtn">Generate Warning</button>
+        </div>
+        <div id="message" class="message"></div>
+    </div>
+
+    <script>
+        async function generateLog(type) {
+            const messageEl = document.getElementById('message');
+            try {
+                const response = await fetch(`/api/LogGenerator/generate-${type}`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    }
+                });
+                
+                const data = await response.json();
+                
+                messageEl.className = 'message success';
+                messageEl.textContent = data.Message;
+                
+                setTimeout(() => {
+                    messageEl.className = 'message';
+                }, 3000);
+            } catch (error) {
+                messageEl.className = 'message error';
+                messageEl.textContent = 'Failed to generate log';
+                
+                setTimeout(() => {
+                    messageEl.className = 'message';
+                }, 3000);
+            }
+        }
+
+        document.getElementById('errorBtn').addEventListener('click', () => generateLog('error'));
+        document.getElementById('warningBtn').addEventListener('click', () => generateLog('warning'));
+    </script>
+</body>
+</html>

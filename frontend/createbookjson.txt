@@ -1,0 +1,8 @@
+{
+  "nom": "The Great Gatsby",
+  "isbn": "978-0743273565",
+  "auteur": "F. Scott Fitzgerald",
+  "dateEdition": "2026-05-18T17:50:00Z",
+  "categorie": "Classic Literature",
+  "available": true
+}

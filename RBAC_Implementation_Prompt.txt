@@ -1,0 +1,237 @@
+# Implement Role-Based Access Control (RBAC)
+
+Analyze the existing project structure first and then implement the following RBAC system without breaking existing functionality.
+
+## Roles
+
+The application must have 3 roles:
+
+- Admin
+- Manager
+- User
+
+If roles do not exist in the database, create them automatically through a migration or seed process.
+
+---
+
+# Sidebar / Navigation Permissions
+
+## Admin
+- Can see the "Users" menu item.
+
+## Manager
+- Can see the "Users" menu item.
+
+## User
+- Must NOT see the "Users" menu item.
+
+The frontend must hide menu items based on the authenticated user's role.
+
+---
+
+# User Management Permissions
+
+## Admin
+
+Can:
+- View all users.
+- Create Admin accounts.
+- Create Manager accounts.
+- Create User accounts.
+- Edit users.
+- Change user roles.
+- Assign logs to Admins, Managers, and Users.
+
+## Manager
+
+Can:
+- View users.
+- Create User accounts only.
+- Edit User accounts only.
+- Assign logs to Managers and Users.
+- Cannot create Admin accounts.
+- Cannot modify Admin accounts.
+- Cannot modify other Managers unless explicitly allowed by existing business logic.
+
+## User
+
+Can:
+- View only their own profile.
+- Cannot access user management pages.
+- Cannot create users.
+- Cannot edit users.
+- Cannot assign logs.
+
+---
+
+# Log Visibility Rules
+
+IMPORTANT:
+- Neither Admin nor Manager can create logs.
+- Log creation already exists elsewhere in the system and must remain unchanged.
+- This task only concerns log assignment and visibility.
+
+## Admin
+
+Can:
+- View all logs.
+- Assign any log to:
+  - Admin
+  - Manager
+  - User
+
+## Manager
+
+Can:
+- View ONLY logs assigned to them.
+- Assign existing logs to:
+  - Managers
+  - Users
+- Cannot assign logs to Admins.
+
+## User
+
+Can:
+- View ONLY logs assigned to them.
+- Cannot assign logs.
+
+---
+
+# Backend Security
+
+Implement server-side authorization.
+
+Do NOT rely only on frontend visibility.
+
+Protect every endpoint.
+
+Examples:
+
+### Admin-only endpoints
+
+- Create Admin
+- Create Manager
+- Change roles
+- View all logs
+
+### Admin + Manager endpoints
+
+- View user list
+- Assign logs
+
+### User endpoints
+
+- View own profile
+- View own assigned logs
+
+Users must receive:
+- 401 when unauthenticated
+- 403 when authenticated but unauthorized
+
+---
+
+# Database Changes
+
+Review the existing schema and add any missing entities.
+
+Suggested structure:
+
+Users
+- Id
+- Username
+- Email
+- RoleId
+
+Roles
+- Id
+- Name
+
+Logs
+- Existing fields
+
+LogAssignments
+- Id
+- LogId
+- AssignedToUserId
+- AssignedByUserId
+- AssignedAt
+
+Use the existing schema where possible instead of creating duplicate structures.
+
+---
+
+# JWT / Authentication
+
+Include role claims in JWT tokens.
+
+Example:
+
+{
+  "sub": "userId",
+  "email": "user@email.com",
+  "role": "Admin"
+}
+
+Ensure role-based authorization works from JWT claims.
+
+---
+
+# Frontend Requirements
+
+Implement:
+
+### Route Guards
+
+Admin:
+- Full access.
+
+Manager:
+- Limited user management access.
+
+User:
+- No user management access.
+
+### Navigation
+
+Admin:
+- Users menu visible.
+
+Manager:
+- Users menu visible.
+
+User:
+- Users menu hidden.
+
+### Logs Page
+
+Admin:
+- See all logs.
+
+Manager:
+- See only assigned logs.
+
+User:
+- See only assigned logs.
+
+---
+
+# Validation
+
+Verify:
+
+1. Admin can create Admin, Manager, and User accounts.
+2. Manager can create User accounts only.
+3. User cannot create accounts.
+4. Admin sees all logs.
+5. Manager sees only assigned logs.
+6. User sees only assigned logs.
+7. Manager cannot assign logs to Admins.
+8. User cannot assign logs.
+9. Unauthorized API access returns 403.
+10. Navbar visibility changes according to role.
+
+Before modifying code:
+1. Analyze the existing architecture.
+2. Identify affected files.
+3. Explain the implementation plan.
+4. Then generate and apply the code changes.
